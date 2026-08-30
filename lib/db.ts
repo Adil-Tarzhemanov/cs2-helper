@@ -10,12 +10,31 @@ const globalForDb = globalThis as unknown as {
 };
 
 function createDbClient(): Client {
-  const url = process.env.TURSO_DATABASE_URL ?? "file:./data/app.db";
+  const url = process.env.TURSO_DATABASE_URL;
+
+  if (!url) {
+    // На хостинге файловая система только для чтения, и libSQL падает уже при
+    // создании клиента — с сообщением, по которому причину не угадать.
+    // Поэтому объясняем сами, пока ошибка ещё наша.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "Не задана переменная TURSO_DATABASE_URL. На хостинге локальный файл базы " +
+          "не работает: файловая система доступна только для чтения. Заведи базу на " +
+          "turso.tech и пропиши TURSO_DATABASE_URL и TURSO_AUTH_TOKEN в переменных " +
+          "окружения проекта, затем передеплой.",
+      );
+    }
+    return createClient({ url: "file:./data/app.db" });
+  }
+
   const authToken = process.env.TURSO_AUTH_TOKEN;
   return createClient(authToken ? { url, authToken } : { url });
 }
 
-const client: Client = (globalForDb.cs2Db ??= createDbClient());
+/** Клиент создаём лениво: иначе падение случится на импорте модуля. */
+function getClient(): Client {
+  return (globalForDb.cs2Db ??= createDbClient());
+}
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS reels (
@@ -71,7 +90,7 @@ const ALTERS = [
   `CREATE UNIQUE INDEX IF NOT EXISTS reels_url_idx ON reels (url)`,
 ];
 
-async function migrate() {
+async function migrate(client: Client) {
   for (const statement of SCHEMA) {
     await client.execute(statement);
   }
@@ -85,9 +104,11 @@ async function migrate() {
 }
 
 export async function db(): Promise<Client> {
+  const client = getClient();
+
   // Упавшую миграцию не кэшируем: иначе одна ошибка кладёт приложение
   // до перезапуска процесса, хотя следующая попытка могла бы пройти.
-  const ready = (globalForDb.cs2DbReady ??= migrate().catch((error) => {
+  const ready = (globalForDb.cs2DbReady ??= migrate(client).catch((error) => {
     globalForDb.cs2DbReady = undefined;
     throw error;
   }));
