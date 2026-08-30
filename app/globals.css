@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
+/*
+ * Тёмная тема без светлого варианта: приложение открывают с телефона рядом с
+ * запущенной игрой, светлый экран в этот момент бьёт по глазам.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b0d10;
+  --surface: #14181d;
+  --surface-hover: #1b2027;
+  --border: #262d36;
+  --foreground: #e6e9ee;
+  --muted: #8b95a3;
+  --accent: #f5a524;
+  --side-t: #f5a524;
+  --side-ct: #57a9f5;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-side-t: var(--side-t);
+  --color-side-ct: var(--side-ct);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Поля ввода в тёмной теме на iOS иначе рисуются белыми. */
+input,
+textarea,
+select {
+  color-scheme: dark;
 }
