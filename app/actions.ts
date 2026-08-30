@@ -89,8 +89,8 @@ export async function saveTacticAction(
   if (!isSide(side)) return { error: "Выбери сторону" };
   if (!isRoundType(roundType)) return { error: "Выбери тип раунда" };
 
+  // Шаги необязательны: иногда достаточно названия, а расписать роли можно потом.
   const steps = parseSteps(formData);
-  if (steps.length === 0) return { error: "Добавь хотя бы один шаг: кто что делает" };
 
   const input = { name, map, side, roundType, notes: text(formData, "notes"), author, steps };
 

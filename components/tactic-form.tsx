@@ -37,7 +37,7 @@ export function TacticForm({
   const [state, formAction] = useActionState<FormState, FormData>(saveTacticAction, {});
   const [map, setMap] = useState(initial.map);
   const [steps, setSteps] = useState(
-    initial.steps.length > 0 ? initial.steps : [{ ...EMPTY_STEP }, { ...EMPTY_STEP }],
+    initial.steps.length > 0 ? initial.steps : [{ ...EMPTY_STEP }],
   );
 
   // К шагу привязываем только раскладки с той же карты — иначе список нечитаем.
@@ -111,6 +111,9 @@ export function TacticForm({
 
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-muted">Кто что делает</span>
+        <span className="-mt-1 text-[11px] text-muted/70">
+          Необязательно — можно сохранить одно название, а роли расписать потом
+        </span>
 
         {steps.map((step, index) => (
           <div key={index} className="rounded-xl border border-border bg-surface p-3">

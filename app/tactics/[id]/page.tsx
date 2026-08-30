@@ -42,6 +42,15 @@ export default async function TacticPage({ params }: PageProps<"/tactics/[id]">)
         <FavoriteButton kind="tactic" id={tactic.id} className="mt-0.5" />
       </div>
 
+      {tactic.steps.length === 0 && (
+        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted">
+          Пока только название.{" "}
+          <Link href={`/tactics/${tactic.id}/edit`} className="text-accent">
+            Расписать по ролям
+          </Link>
+        </p>
+      )}
+
       <ol className="flex flex-col gap-2">
         {tactic.steps.map((step, index) => {
           const reel = step.reelId ? reels.get(step.reelId) : undefined;
