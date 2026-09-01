@@ -54,6 +54,26 @@ export function reelTypeLabel(slug: string) {
   return REEL_TYPES.find((t) => t.slug === slug)?.label ?? slug;
 }
 
+/**
+ * Один ролик обычно про несколько вещей сразу: раскидка бывает и смоком, и
+ * молотовом. Поэтому типов у видео список, а в базе он лежит одной строкой
+ * «smoke,molotov» — отдельная таблица ради десятка слагов тут лишняя.
+ */
+export function parseReelTypes(value: string): ReelType[] {
+  const chosen = new Set(value.split(",").map((part) => part.trim()));
+  return REEL_TYPE_SLUGS.filter((slug) => chosen.has(slug));
+}
+
+/** Порядок всегда как в REEL_TYPES — чтобы одинаковые наборы выглядели одинаково. */
+export function serializeReelTypes(types: readonly string[]): string {
+  const chosen = new Set(types);
+  return REEL_TYPE_SLUGS.filter((slug) => chosen.has(slug)).join(",");
+}
+
+export function reelTypesLabel(types: readonly string[]): string {
+  return types.map(reelTypeLabel).join(" · ");
+}
+
 export const ROUND_TYPES = [
   { slug: "default", label: "Дефолт" },
   { slug: "pistol", label: "Пистолетка" },

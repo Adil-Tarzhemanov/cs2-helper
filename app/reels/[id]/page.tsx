@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getReel } from "@/lib/reels";
 import { findMap, reelTypeLabel } from "@/lib/domain";
 import { ReelEmbed } from "@/components/reel-embed";
-import { SideBadge, TypeBadge } from "@/components/badges";
+import { SideBadge, TypeBadges } from "@/components/badges";
 import { FavoriteButton } from "@/components/favorites";
 import { deleteReelAction } from "@/app/actions";
 import { DeleteButton } from "@/components/delete-button";
@@ -34,7 +34,7 @@ export default async function ReelPage({ params }: PageProps<"/reels/[id]">) {
               {mapInfo?.name ?? reel.map}
             </Link>
             <SideBadge side={reel.side} />
-            <TypeBadge type={reel.type} />
+            <TypeBadges types={reel.types} />
           </div>
         </div>
         <FavoriteButton kind="reel" id={reel.id} className="mt-0.5" />
@@ -70,11 +70,20 @@ export default async function ReelPage({ params }: PageProps<"/reels/[id]">) {
         </form>
       </div>
 
-      <p className="text-xs text-muted/70">
-        Ищешь похожее? <Link href={`/m/${reel.map}?side=${reel.side === "both" ? "all" : reel.side}&type=${reel.type}`} className="text-accent">
-          все «{reelTypeLabel(reel.type)}» на {mapInfo?.name}
-        </Link>
-      </p>
+      {reel.types.length > 0 && (
+        <p className="flex flex-wrap gap-x-1 text-xs text-muted/70">
+          <span>Ищешь похожее?</span>
+          {reel.types.map((type) => (
+            <Link
+              key={type}
+              href={`/m/${reel.map}?side=${reel.side === "both" ? "all" : reel.side}&type=${type}`}
+              className="text-accent"
+            >
+              все «{reelTypeLabel(type)}» на {mapInfo?.name}
+            </Link>
+          ))}
+        </p>
+      )}
     </article>
   );
 }

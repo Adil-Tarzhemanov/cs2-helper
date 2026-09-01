@@ -112,3 +112,43 @@ export function RadioOption({
     </label>
   );
 }
+
+/**
+ * Чекбокс той же формы, что и RadioOption: у ролика типов бывает несколько,
+ * а переключаться между «одно из» и «несколько» глазами по виду не нужно.
+ */
+export function CheckboxOption({
+  name,
+  value,
+  label,
+  defaultChecked,
+  guessed = false,
+  wide = false,
+}: {
+  name: string;
+  value: string;
+  label: string;
+  defaultChecked: boolean;
+  guessed?: boolean;
+  wide?: boolean;
+}) {
+  return (
+    <label className="relative">
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        defaultChecked={defaultChecked}
+        className="peer sr-only"
+      />
+      <span
+        className={`block cursor-pointer rounded-xl border border-border bg-surface text-center text-sm text-muted transition-colors peer-checked:border-accent peer-checked:bg-accent/15 peer-checked:font-semibold peer-checked:text-accent ${
+          wide ? "px-3 py-2.5" : "px-2 py-2.5"
+        }`}
+      >
+        {label}
+        {guessed && <span className="ml-1 text-[10px] text-accent">•</span>}
+      </span>
+    </label>
+  );
+}

@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import { captureSharedAction, type FormState } from "@/app/actions";
-import { MAPS, REEL_TYPES, SIDES } from "@/lib/domain";
+import { MAPS, SIDES } from "@/lib/domain";
 import type { Guess } from "@/lib/guess";
 import { AuthorField } from "./player-name";
 import { Field, FormError, RadioOption, SubmitButton, inputClass } from "./form-bits";
+import { ReelTypePicker } from "./reel-type-picker";
 
 export function ShareForm({
   url,
@@ -57,22 +58,7 @@ export function ShareForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted">Тип</span>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {REEL_TYPES.map((type) => (
-            <RadioOption
-              key={type.slug}
-              name="type"
-              value={type.slug}
-              label={type.label}
-              checked={guess.type === type.slug}
-              guessed={guess.type === type.slug}
-              wide
-            />
-          ))}
-        </div>
-      </div>
+      <ReelTypePicker selected={guess.types} />
 
       <Field label="Название" hint="Пусто — соберётся из карты и типа">
         <input

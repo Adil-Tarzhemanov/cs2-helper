@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createReel, deleteReel, importReels, postponeReel, sortReel } from "@/lib/reels";
 import { createTactic, deleteTactic, updateTactic } from "@/lib/tactics";
 import { findMap, isMapSlug, isReelType, isRoundType, isSide, reelTypeLabel } from "@/lib/domain";
+import type { ReelType } from "@/lib/domain";
 import { extractVideoUrls } from "@/lib/embed";
 
 export type FormState = { error?: string };
@@ -12,6 +13,16 @@ export type FormState = { error?: string };
 function text(formData: FormData, key: string): string {
   return String(formData.get(key) ?? "").trim();
 }
+
+/** Типов у ролика несколько — чекбоксы приходят одним именем много раз. */
+function reelTypes(formData: FormData): ReelType[] {
+  return formData
+    .getAll("type")
+    .map((value) => String(value).trim())
+    .filter((value): value is ReelType => isReelType(value));
+}
+
+const NO_TYPE = "Отметь хотя бы один тип";
 
 export async function addReelAction(
   _prev: FormState,
@@ -21,7 +32,7 @@ export async function addReelAction(
   const title = text(formData, "title");
   const map = text(formData, "map");
   const side = text(formData, "side");
-  const type = text(formData, "type");
+  const types = reelTypes(formData);
   const author = text(formData, "author") || "Аноним";
 
   if (!url) return { error: "Вставь ссылку на видео" };
@@ -33,21 +44,22 @@ export async function addReelAction(
   if (!title) return { error: "Дай короткое название, чтобы потом найти" };
   if (!isMapSlug(map)) return { error: "Выбери карту" };
   if (!isSide(side)) return { error: "Выбери сторону" };
-  if (!isReelType(type)) return { error: "Выбери тип" };
+  if (types.length === 0) return { error: NO_TYPE };
 
   await createReel({
     url,
     title,
     map,
     side,
-    type,
+    types,
     spot: text(formData, "spot"),
     notes: text(formData, "notes"),
     author,
   });
 
   revalidatePath("/", "layout");
-  redirect(`/m/${map}?side=${side === "both" ? "all" : side}&type=${type}`);
+  // Фильтр на карте — по одному типу, ведём на первый из выбранных.
+  redirect(`/m/${map}?side=${side === "both" ? "all" : side}&type=${types[0]}`);
 }
 
 export async function deleteReelAction(formData: FormData): Promise<void> {
@@ -149,23 +161,23 @@ export async function sortReelAction(
   const id = text(formData, "id");
   const map = text(formData, "map");
   const side = text(formData, "side");
-  const type = text(formData, "type");
+  const types = reelTypes(formData);
 
   if (!id) return { error: "Ролик не найден" };
   if (!isMapSlug(map)) return { error: "Выбери карту" };
   if (!isSide(side)) return { error: "Выбери сторону" };
-  if (!isReelType(type)) return { error: "Выбери тип" };
+  if (types.length === 0) return { error: NO_TYPE };
 
   // Название необязательно: если его не написали, соберём из карты и типа.
   const title =
     text(formData, "title") ||
-    `${findMap(map)?.name ?? map} · ${reelTypeLabel(type)}`;
+    `${findMap(map)?.name ?? map} · ${reelTypeLabel(types[0])}`;
 
   await sortReel(id, {
     title,
     map,
     side,
-    type,
+    types,
     spot: text(formData, "spot"),
     notes: text(formData, "notes"),
   });
@@ -213,18 +225,18 @@ export async function captureSharedAction(
 
   const map = text(formData, "map");
   const side = text(formData, "side");
-  const type = text(formData, "type");
+  const types = reelTypes(formData);
 
   if (!isMapSlug(map)) return { error: "Выбери карту" };
   if (!isSide(side)) return { error: "Выбери сторону" };
-  if (!isReelType(type)) return { error: "Выбери тип" };
+  if (types.length === 0) return { error: NO_TYPE };
 
   const id = await createReel({
     url,
-    title: text(formData, "title") || `${findMap(map)?.name ?? map} · ${reelTypeLabel(type)}`,
+    title: text(formData, "title") || `${findMap(map)?.name ?? map} · ${reelTypeLabel(types[0])}`,
     map,
     side,
-    type,
+    types,
     spot: text(formData, "spot"),
     notes: "",
     author,

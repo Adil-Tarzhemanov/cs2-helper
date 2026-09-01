@@ -28,6 +28,17 @@ export function TypeBadge({ type }: { type: string }) {
   );
 }
 
+/** У ролика типов несколько — показываем все, по бейджу на каждый. */
+export function TypeBadges({ types }: { types: readonly string[] }) {
+  return (
+    <>
+      {types.map((type) => (
+        <TypeBadge key={type} type={type} />
+      ))}
+    </>
+  );
+}
+
 export function RoundBadge({ roundType }: { roundType: string }) {
   return (
     <span className="rounded bg-surface-hover px-1.5 py-0.5 text-[11px] text-muted">

@@ -29,7 +29,6 @@ export default async function MapPage({ params, searchParams }: PageProps<"/m/[m
   ]);
 
   const mapInfo = findMap(map)!;
-  const total = Object.values(typeCounts).reduce((sum, n) => sum + n, 0);
 
   const hrefFor = (nextSide: string, nextType: string) => {
     const query = new URLSearchParams();
@@ -40,11 +39,11 @@ export default async function MapPage({ params, searchParams }: PageProps<"/m/[m
   };
 
   const typeOptions = [
-    { value: "", label: "Всё", count: total },
-    ...REEL_TYPES.filter((item) => (typeCounts[item.slug] ?? 0) > 0).map((item) => ({
+    { value: "", label: "Всё", count: typeCounts.total },
+    ...REEL_TYPES.filter((item) => (typeCounts.byType[item.slug] ?? 0) > 0).map((item) => ({
       value: item.slug,
       label: item.label,
-      count: typeCounts[item.slug],
+      count: typeCounts.byType[item.slug],
     })),
   ];
 

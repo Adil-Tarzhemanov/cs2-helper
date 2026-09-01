@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { addReelAction, type FormState } from "@/app/actions";
-import { MAPS, REEL_TYPES, SIDES } from "@/lib/domain";
+import { MAPS, SIDES } from "@/lib/domain";
 import { AuthorField } from "./player-name";
 import { Field, FormError, SegmentedRadio, SubmitButton, inputClass } from "./form-bits";
+import { ReelTypePicker } from "./reel-type-picker";
 
 export function AddReelForm({ defaultMap }: { defaultMap: string }) {
   const [state, formAction] = useActionState<FormState, FormData>(addReelAction, {});
@@ -51,15 +52,7 @@ export function AddReelForm({ defaultMap }: { defaultMap: string }) {
         />
       </Field>
 
-      <Field label="Тип">
-        <select name="type" defaultValue="inst-smoke" required className={inputClass}>
-          {REEL_TYPES.map((type) => (
-            <option key={type.slug} value={type.slug}>
-              {type.label}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <ReelTypePicker />
 
       <Field label="Точка" hint="Откуда и куда: «T-спавн → окно». По этому полю работает поиск.">
         <input name="spot" maxLength={80} placeholder="T-спавн → окно" className={inputClass} />

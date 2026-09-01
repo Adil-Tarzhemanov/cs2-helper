@@ -5,7 +5,7 @@ import { countTacticsByMap, listTactics } from "@/lib/tactics";
 import { ReelCard } from "@/components/reel-card";
 import { TacticCard } from "@/components/tactic-card";
 import { FavoritesList, type PinnedItem } from "@/components/favorites";
-import { findMap, reelTypeLabel, roundTypeLabel, sideLabel } from "@/lib/domain";
+import { findMap, reelTypesLabel, roundTypeLabel, sideLabel } from "@/lib/domain";
 
 // Главная всегда читает свежие данные: прегенерация на билде поймала бы пустую базу.
 export const dynamic = "force-dynamic";
@@ -30,7 +30,9 @@ export default async function HomePage() {
       kind: "reel" as const,
       id: reel.id,
       title: reel.title,
-      subtitle: `${findMap(reel.map)?.name ?? reel.map} · ${sideLabel(reel.side)} · ${reelTypeLabel(reel.type)}`,
+      subtitle: [findMap(reel.map)?.name ?? reel.map, sideLabel(reel.side), reelTypesLabel(reel.types)]
+        .filter(Boolean)
+        .join(" · "),
     })),
     ...allTactics.map((tactic) => ({
       kind: "tactic" as const,

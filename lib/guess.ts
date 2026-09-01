@@ -38,7 +38,7 @@ const TYPE_WORDS: [ReelType, string[]][] = [
   ["analysis", ["разбор", "гайд", "guide", "tutorial", "туториал"]],
 ];
 
-export type Guess = { map?: MapSlug; side?: Side; type?: ReelType };
+export type Guess = { map?: MapSlug; side?: Side; types: ReelType[] };
 
 function findFirst<T>(text: string, table: [T, string[]][]): T | undefined {
   for (const [value, words] of table) {
@@ -47,12 +47,32 @@ function findFirst<T>(text: string, table: [T, string[]][]): T | undefined {
   return undefined;
 }
 
+/**
+ * Типов в подписи может быть несколько сразу («смок + молик на окно»), поэтому
+ * собираем все. Найденные слова вырезаем из текста: иначе «инст-смок» засчитался
+ * бы ещё и как обычный «смок» — порядок TYPE_WORDS от частного к общему.
+ */
+function findAll<T>(text: string, table: [T, string[]][]): T[] {
+  const found: T[] = [];
+  let rest = text;
+  for (const [value, words] of table) {
+    let hit = false;
+    for (const word of words) {
+      if (!rest.includes(word)) continue;
+      hit = true;
+      rest = rest.split(word).join(" ");
+    }
+    if (hit) found.push(value);
+  }
+  return found;
+}
+
 export function guessFromText(raw: string): Guess {
   const text = raw.toLowerCase();
   return {
     map: findFirst(text, MAP_WORDS),
     side: findFirst(text, SIDE_WORDS),
-    type: findFirst(text, TYPE_WORDS),
+    types: findAll(text, TYPE_WORDS),
   };
 }
 

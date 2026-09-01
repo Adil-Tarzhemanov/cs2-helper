@@ -1,6 +1,7 @@
 import { db, newId } from "./db";
 import { parseLink, type Provider } from "./embed";
 import { fetchDescription } from "./guess";
+import { parseReelTypes, serializeReelTypes } from "./domain";
 import type { MapSlug, ReelType, Side } from "./domain";
 
 /** Импортированные, но ещё не разобранные ролики лежат в inbox. */
@@ -11,10 +12,11 @@ export type Reel = {
   url: string;
   provider: Provider;
   title: string;
-  /** У ролика из инбокса карта, сторона и тип ещё не проставлены. */
+  /** У ролика из инбокса карта, сторона и типы ещё не проставлены. */
   map: MapSlug | "";
   side: Side | "";
-  type: ReelType | "";
+  /** Типов может быть несколько: ролик бывает сразу и про смоки, и про флешки. */
+  types: ReelType[];
   spot: string;
   notes: string;
   caption: string;
@@ -33,7 +35,7 @@ function toReel(row: Row): Reel {
     title: String(row.title),
     map: String(row.map) as MapSlug | "",
     side: String(row.side) as Side | "",
-    type: String(row.type) as ReelType | "",
+    types: parseReelTypes(String(row.type ?? "")),
     spot: String(row.spot ?? ""),
     notes: String(row.notes ?? ""),
     caption: String(row.caption ?? ""),
@@ -67,8 +69,10 @@ export async function listReels(filter: ReelFilter = {}): Promise<Reel[]> {
     args.push(filter.side);
   }
   if (filter.type) {
-    where.push("type = ?");
-    args.push(filter.type);
+    // Типы лежат строкой-списком, поэтому ищем по обрамлённому запятыми виду:
+    // иначе «smoke» нашёлся бы и внутри «inst-smoke».
+    where.push("(',' || type || ',') LIKE ?");
+    args.push(`%,${filter.type},%`);
   }
   if (filter.q) {
     where.push("(lower(title) LIKE ? OR lower(spot) LIKE ? OR lower(notes) LIKE ?)");
@@ -112,7 +116,7 @@ export type NewReel = {
   title: string;
   map: MapSlug;
   side: Side;
-  type: ReelType;
+  types: ReelType[];
   spot: string;
   notes: string;
   author: string;
@@ -132,7 +136,7 @@ export async function createReel(input: NewReel): Promise<string> {
       input.title,
       input.map,
       input.side,
-      input.type,
+      serializeReelTypes(input.types),
       input.spot,
       input.notes,
       input.author,
@@ -164,8 +168,14 @@ export async function countReelsByMap(): Promise<Record<string, number>> {
   return counts;
 }
 
-/** Сколько видео каждого типа на карте — чтобы не показывать пустые категории. */
-export async function countReelTypes(map: string, side: string): Promise<Record<string, number>> {
+export type TypeCounts = { total: number; byType: Record<string, number> };
+
+/**
+ * Сколько видео каждого типа на карте — чтобы не показывать пустые категории.
+ * Считаем в JS: ролик с несколькими типами должен попасть в каждую категорию,
+ * а GROUP BY по строке-списку сложил бы «smoke,flash» в отдельную корзину.
+ */
+export async function countReelTypes(map: string, side: string): Promise<TypeCounts> {
   const client = await db();
   const args: unknown[] = [map];
   let sideClause = "";
@@ -174,14 +184,17 @@ export async function countReelTypes(map: string, side: string): Promise<Record<
     args.push(side);
   }
   const result = await client.execute({
-    sql: `SELECT type, COUNT(*) AS n FROM reels WHERE status = 'ready' AND map = ?${sideClause} GROUP BY type`,
+    sql: `SELECT type FROM reels WHERE status = 'ready' AND map = ?${sideClause}`,
     args: args as never[],
   });
-  const counts: Record<string, number> = {};
+  const byType: Record<string, number> = {};
   for (const row of result.rows) {
-    counts[String((row as Row).type)] = Number((row as Row).n);
+    for (const type of parseReelTypes(String((row as Row).type ?? ""))) {
+      byType[type] = (byType[type] ?? 0) + 1;
+    }
   }
-  return counts;
+  // Сумма по типам больше числа роликов — у видео их бывает несколько.
+  return { total: result.rows.length, byType };
 }
 
 export async function listInbox(limit = 200): Promise<Reel[]> {
@@ -304,7 +317,7 @@ export type SortInput = {
   title: string;
   map: MapSlug;
   side: Side;
-  type: ReelType;
+  types: ReelType[];
   spot: string;
   notes: string;
 };
@@ -315,7 +328,15 @@ export async function sortReel(id: string, input: SortInput): Promise<void> {
   await client.execute({
     sql: `UPDATE reels SET title = ?, map = ?, side = ?, type = ?, spot = ?, notes = ?, status = 'ready'
           WHERE id = ?`,
-    args: [input.title, input.map, input.side, input.type, input.spot, input.notes, id],
+    args: [
+      input.title,
+      input.map,
+      input.side,
+      serializeReelTypes(input.types),
+      input.spot,
+      input.notes,
+      id,
+    ],
   });
 }
 

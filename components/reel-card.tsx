@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Reel } from "@/lib/reels";
 import { findMap } from "@/lib/domain";
-import { SideBadge, TypeBadge } from "./badges";
+import { SideBadge, TypeBadges } from "./badges";
 import { FavoriteButton } from "./favorites";
 
 export function ReelCard({ reel, showMap = false }: { reel: Reel; showMap?: boolean }) {
@@ -26,7 +26,7 @@ export function ReelCard({ reel, showMap = false }: { reel: Reel; showMap?: bool
               </span>
             )}
             <SideBadge side={reel.side} />
-            <TypeBadge type={reel.type} />
+            <TypeBadges types={reel.types} />
             {reel.spot && <span className="truncate text-xs text-muted">{reel.spot}</span>}
           </span>
         </span>

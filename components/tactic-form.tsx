@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveTacticAction, type FormState } from "@/app/actions";
-import { MAPS, ROUND_TYPES, SIDES, reelTypeLabel } from "@/lib/domain";
+import { MAPS, ROUND_TYPES, SIDES, reelTypesLabel } from "@/lib/domain";
 import { AuthorField } from "./player-name";
 import { Field, FormError, SegmentedRadio, SubmitButton, inputClass } from "./form-bits";
 
@@ -11,7 +11,7 @@ export type ReelOption = {
   title: string;
   map: string;
   side: string;
-  type: string;
+  types: readonly string[];
   spot: string;
 };
 
@@ -175,7 +175,8 @@ export function TacticForm({
               <option value="">без видео</option>
               {reelsOnMap.map((reel) => (
                 <option key={reel.id} value={reel.id}>
-                  {reel.title} · {reelTypeLabel(reel.type)}
+                  {reel.title}
+                  {reel.types.length > 0 ? ` · ${reelTypesLabel(reel.types)}` : ""}
                   {reel.spot ? ` · ${reel.spot}` : ""}
                 </option>
               ))}

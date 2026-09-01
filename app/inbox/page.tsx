@@ -32,7 +32,7 @@ export default async function InboxPage() {
 
   // Подсказки считаем на лету из сохранённой подписи — хранить их незачем.
   const guess = guessFromText(reel.caption);
-  const hasGuess = Boolean(guess.map || guess.side || guess.type);
+  const hasGuess = Boolean(guess.map || guess.side || guess.types.length > 0);
 
   return (
     <div className="flex flex-col gap-4">
