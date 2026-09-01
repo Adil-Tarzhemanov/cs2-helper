@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AddReelForm } from "@/components/add-reel-form";
+import { ReelForm } from "@/components/reel-form";
 import { isMapSlug } from "@/lib/domain";
 
 export const metadata = { title: "Добавить видео" };
@@ -31,7 +31,17 @@ export default async function AddPage({ searchParams }: PageProps<"/add">) {
         <span className="text-accent">→</span>
       </Link>
 
-      <AddReelForm defaultMap={defaultMap} />
+      <ReelForm
+        initial={{
+          url: "",
+          title: "",
+          map: defaultMap,
+          side: "t",
+          types: [],
+          spot: "",
+          notes: "",
+        }}
+      />
     </div>
   );
 }

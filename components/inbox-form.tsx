@@ -57,7 +57,7 @@ export function InboxForm({
         </div>
       </div>
 
-      <ReelTypePicker selected={guess.types} />
+      <ReelTypePicker selected={guess.types} guessed />
 
       <Field label="Название" hint="Если оставить пустым — соберётся из карты и типа">
         <input

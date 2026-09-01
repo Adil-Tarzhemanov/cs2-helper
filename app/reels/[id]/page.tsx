@@ -63,11 +63,19 @@ export default async function ReelPage({ params }: PageProps<"/reels/[id]">) {
             month: "short",
           })}
         </span>
-        <form action={deleteReelAction}>
-          <input type="hidden" name="id" value={reel.id} />
-          <input type="hidden" name="map" value={reel.map} />
-          <DeleteButton confirmText={`Удалить «${reel.title}»?`} />
-        </form>
+        <div className="flex items-center gap-1">
+          <Link
+            href={`/reels/${reel.id}/edit`}
+            className="rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:text-foreground"
+          >
+            править
+          </Link>
+          <form action={deleteReelAction}>
+            <input type="hidden" name="id" value={reel.id} />
+            <input type="hidden" name="map" value={reel.map} />
+            <DeleteButton confirmText={`Удалить «${reel.title}»?`} />
+          </form>
+        </div>
       </div>
 
       {reel.types.length > 0 && (

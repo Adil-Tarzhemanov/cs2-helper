@@ -8,7 +8,14 @@ import { CheckboxOption } from "./form-bits";
  * Выбранное уходит в форму несколькими полями `type` — на сервере их собирает
  * formData.getAll.
  */
-export function ReelTypePicker({ selected = [] }: { selected?: readonly string[] }) {
+export function ReelTypePicker({
+  selected = [],
+  guessed = false,
+}: {
+  selected?: readonly string[];
+  /** Отмеченное подставила подсказка по подписи — помечаем точкой, чтобы проверили. */
+  guessed?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-muted">Тип</span>
@@ -20,7 +27,7 @@ export function ReelTypePicker({ selected = [] }: { selected?: readonly string[]
             value={type.slug}
             label={type.label}
             defaultChecked={selected.includes(type.slug)}
-            guessed={selected.includes(type.slug)}
+            guessed={guessed && selected.includes(type.slug)}
             wide
           />
         ))}

@@ -58,7 +58,7 @@ export function ShareForm({
         </div>
       </div>
 
-      <ReelTypePicker selected={guess.types} />
+      <ReelTypePicker selected={guess.types} guessed />
 
       <Field label="Название" hint="Пусто — соберётся из карты и типа">
         <input

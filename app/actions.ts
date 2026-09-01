@@ -2,7 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createReel, deleteReel, importReels, postponeReel, sortReel } from "@/lib/reels";
+import {
+  createReel,
+  deleteReel,
+  findReelByUrl,
+  importReels,
+  postponeReel,
+  sortReel,
+  updateReel,
+} from "@/lib/reels";
 import { createTactic, deleteTactic, updateTactic } from "@/lib/tactics";
 import { findMap, isMapSlug, isReelType, isRoundType, isSide, reelTypeLabel } from "@/lib/domain";
 import type { ReelType } from "@/lib/domain";
@@ -24,10 +32,12 @@ function reelTypes(formData: FormData): ReelType[] {
 
 const NO_TYPE = "Отметь хотя бы один тип";
 
-export async function addReelAction(
+/** Одна форма на добавление и на правку: отличает их только скрытый id. */
+export async function saveReelAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const id = text(formData, "id");
   const url = text(formData, "url");
   const title = text(formData, "title");
   const map = text(formData, "map");
@@ -46,7 +56,14 @@ export async function addReelAction(
   if (!isSide(side)) return { error: "Выбери сторону" };
   if (types.length === 0) return { error: NO_TYPE };
 
-  await createReel({
+  // Ссылка уникальна: если её поменяли на уже сохранённую, честнее сказать об
+  // этом, чем упасть на индексе.
+  const twin = await findReelByUrl(url);
+  if (twin && twin.id !== id) {
+    return { error: `Такая ссылка уже сохранена — «${twin.title}»` };
+  }
+
+  const fields = {
     url,
     title,
     map,
@@ -54,8 +71,15 @@ export async function addReelAction(
     types,
     spot: text(formData, "spot"),
     notes: text(formData, "notes"),
-    author,
-  });
+  };
+
+  if (id) {
+    await updateReel(id, fields);
+    revalidatePath("/", "layout");
+    redirect(`/reels/${id}`);
+  }
+
+  await createReel({ ...fields, author });
 
   revalidatePath("/", "layout");
   // Фильтр на карте — по одному типу, ведём на первый из выбранных.

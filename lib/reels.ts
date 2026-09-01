@@ -146,6 +146,45 @@ export async function createReel(input: NewReel): Promise<string> {
   return id;
 }
 
+export type EditReel = {
+  url: string;
+  title: string;
+  map: MapSlug;
+  side: Side;
+  types: ReelType[];
+  spot: string;
+  notes: string;
+};
+
+/**
+ * Правка уже сохранённого ролика. Ссылку тоже можно поменять — вместе с ней
+ * пересчитываем провайдера, иначе встроенный плеер остался бы от старой
+ * площадки. Автора не трогаем: это тот, кто ролик принёс, а правит кто угодно.
+ * Статус ставим ready: карта, сторона и типы в форме обязательны, так что
+ * править можно и застрявший в инбоксе ролик — правка его же и разберёт.
+ */
+export async function updateReel(id: string, input: EditReel): Promise<void> {
+  const client = await db();
+  const { provider, canonicalUrl } = parseLink(input.url);
+  await client.execute({
+    sql: `UPDATE reels
+          SET url = ?, provider = ?, title = ?, map = ?, side = ?, type = ?, spot = ?, notes = ?,
+              status = 'ready'
+          WHERE id = ?`,
+    args: [
+      canonicalUrl,
+      provider,
+      input.title,
+      input.map,
+      input.side,
+      serializeReelTypes(input.types),
+      input.spot,
+      input.notes,
+      id,
+    ],
+  });
+}
+
 export async function deleteReel(id: string): Promise<void> {
   const client = await db();
   await client.execute({ sql: "DELETE FROM reels WHERE id = ?", args: [id] });
